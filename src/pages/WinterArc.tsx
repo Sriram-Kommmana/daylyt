@@ -229,20 +229,31 @@ function DSATab({ doneIds }: { doneIds: Set<string> }) {
                           {p.title}
                         </span>
                       </button>
-                      <span className="row" style={{ gap: 8, flex: 'none' }}>
+                      <span className="row" style={{ gap: 6, flex: 'none' }}>
+                        <span className="row" style={{ gap: 3 }}>
+                          {p.sources.includes('striver') && (
+                            <span className="tiny faint" title="Striver's A2Z" style={{ background: 'var(--surface-2)', padding: '1px 5px', borderRadius: 4, fontSize: 10, fontWeight: 550 }}>
+                              TUF
+                            </span>
+                          )}
+                          {p.sources.includes('babbar') && (
+                            <span className="tiny faint" title="Love Babbar 450" style={{ background: 'var(--surface-2)', padding: '1px 5px', borderRadius: 4, fontSize: 10, fontWeight: 550 }}>
+                              Babbar
+                            </span>
+                          )}
+                        </span>
                         <span className="tiny" style={{ color: diffColor, fontWeight: 600 }}>{p.difficulty}</span>
-                        {p.lc && (
-                          <a
-                            href={`https://leetcode.com/problems/${p.lc}/`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="icon-btn sm"
-                            aria-label={`Open ${p.title} on LeetCode`}
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            <ExternalLink size={13} />
-                          </a>
-                        )}
+                        <a
+                          href={p.lc ? `https://leetcode.com/problems/${p.lc}/` : `https://leetcode.com/problemset/all/?search=${encodeURIComponent(p.title)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="icon-btn sm"
+                          aria-label={`Open ${p.title} on LeetCode`}
+                          title="Open on LeetCode"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <ExternalLink size={13} />
+                        </a>
                       </span>
                     </li>
                   );
@@ -254,7 +265,7 @@ function DSATab({ doneIds }: { doneIds: Set<string> }) {
       })}
 
       <div className="small muted center" style={{ padding: '8px 0' }}>
-        {totalDone} of {totalAll} problems solved · Union of Striver A2Z, Love Babbar 450 &amp; LearnYard
+        {totalDone} of {totalAll} problems solved · Complete Union of Striver A2Z (474), Love Babbar 450 (448) &amp; LearnYard
       </div>
     </div>
   );
