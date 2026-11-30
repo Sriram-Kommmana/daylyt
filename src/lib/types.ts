@@ -292,6 +292,26 @@ export interface DaySummary {
 
 export type PillarKey = 'food' | 'water' | 'sleep' | 'steps' | 'workout' | 'habits' | 'focus';
 
+// ─── Winter Arc ──────────────────────────────────────────────────────────────
+
+export type ArcTrack = 'dsa' | 'ai' | 'backend';
+
+/** One row per checked-off problem / topic item. id = track + ':' + itemId */
+export interface ArcProgress extends Rec {
+  track: ArcTrack;
+  itemId: string;
+  note?: string;
+}
+
+/** Daily journal for the winter arc — one row per date, id = 'arc:' + date */
+export interface ArcLog extends Rec {
+  date: string;
+  dsaNote?: string;
+  dsaSolved?: number;
+  aiNote?: string;
+  backendNote?: string;
+}
+
 export interface Pillar {
   key: PillarKey;
   label: string;

@@ -1,7 +1,7 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  ChevronLeft, ChevronRight, CloudOff, Droplet, Dumbbell, Flame, Footprints, ListTodo, Moon, NotebookPen, Plus, Scale, Settings as Gear, Target, Timer, Utensils,
+  ChevronLeft, ChevronRight, CloudOff, Droplet, Dumbbell, Flame, Footprints, ListTodo, Moon, NotebookPen, Plus, Scale, Settings as Gear, Snowflake, Target, Timer, Utensils,
 } from 'lucide-react';
 import { CheckBox, DayRing, Field, LiveText, METRIC_COLORS, Progress, useToast } from '../components/ui';
 import { DatePick } from '../components/DateSwitch';
@@ -167,6 +167,7 @@ export default function Today() {
           <HabitsCard date={date} />
           <TasksCard date={date} />
           <BodyCard date={date} unit={settings.weightUnit} onLog={() => setSheet('weight')} />
+          <WinterArcCard date={date} />
           <JournalCard date={date} />
         </div>
       </div>
@@ -316,6 +317,39 @@ function BodyCard({ date, unit, onLog }: { date: string; unit: 'kg' | 'lb'; onLo
           <div className="small muted" style={{ marginTop: 8 }}>{relativeDay(latest.date)}{previous && diff !== 0 ? ` · ${diff > 0 ? '+' : ''}${fmtWeight(diff, unit)} since last` : ''}</div>
         </>
       ) : <div className="small muted">Weigh in weekly or more to see your trend.</div>}
+    </Tile>
+  );
+}
+
+function WinterArcCard({ date }: { date: string }) {
+  const arcLog = useLive(async () => {
+    const r = await db.arcLogs.get(`arclog:${date}`);
+    return r && !r.deleted ? r : undefined;
+  }, [date]);
+  const progress = useLive(() => allAlive(db.arcProgress), []);
+  const dsaDone = (progress ?? []).filter((p) => p.track === 'dsa').length;
+  const aiDone = (progress ?? []).filter((p) => p.track === 'ai').length;
+  const beDone = (progress ?? []).filter((p) => p.track === 'backend').length;
+
+  return (
+    <Tile
+      title="Winter Arc"
+      icon={<Snowflake size={15} />}
+      color="#60a5fa"
+      to="/arc"
+      action={<Link to="/arc" className="btn sm">Open</Link>}
+    >
+      <div className="big">{dsaDone + aiDone + beDone}<span className="unit">completed</span></div>
+      <div className="small muted row wrap" style={{ gap: '0 10px', marginTop: 8 }}>
+        <span style={{ color: '#4f46e5' }}>DSA: {dsaDone}</span>
+        <span style={{ color: '#0891b2' }}>AI: {aiDone}</span>
+        <span style={{ color: '#059669' }}>Backend: {beDone}</span>
+      </div>
+      {arcLog?.dsaSolved ? (
+        <div className="small muted" style={{ marginTop: 6 }}>
+          ⚡ {arcLog.dsaSolved} DSA solved today
+        </div>
+      ) : null}
     </Tile>
   );
 }

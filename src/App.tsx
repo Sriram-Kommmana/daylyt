@@ -1,6 +1,6 @@
 import { createContext, lazy, Suspense, useContext, useEffect, useMemo, useState } from 'react';
 import { HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
-import { CalendarDays, Dumbbell, LineChart, Settings as Gear, Sun, Utensils } from 'lucide-react';
+import { CalendarDays, Dumbbell, LineChart, Settings as Gear, Snowflake, Sun, Utensils } from 'lucide-react';
 import { ToastProvider } from './components/ui';
 import { useSettings } from './lib/db';
 import { today, fmtClock } from './lib/date';
@@ -15,6 +15,8 @@ import PlanPage from './pages/Plan';
 import Track from './pages/Track';
 import Onboarding from './pages/Onboarding';
 import Settings, { applyTheme } from './pages/Settings';
+
+const WinterArc = lazy(() => import('./pages/WinterArc'));
 
 const Session = lazy(() => import('./pages/Session'));
 const Stats = lazy(() => import('./pages/Stats'));
@@ -55,11 +57,12 @@ const NAV = [
   { to: '/eat', label: 'Eat', icon: Utensils },
   { to: '/plan', label: 'Plan', icon: CalendarDays },
   { to: '/stats', label: 'Stats', icon: LineChart },
+  { to: '/arc', label: 'Arc', icon: Snowflake },
 ];
 
 function Nav() {
   return (
-    <nav className="nav" aria-label="Main">
+    <nav className="nav nav-6" aria-label="Main">
       <Link to="/" className="nav-brand" aria-hidden="true" tabIndex={-1}><img src="icons/icon.svg" width={28} height={28} alt="" /> Daylyt</Link>
       {NAV.map(({ to, label, icon: Icon, end }) => (
         <NavLink key={to} to={to} end={end}><Icon size={21} /><span>{label}</span></NavLink>
@@ -187,6 +190,7 @@ function Shell() {
             <Route path="/eat" element={<Eat />} />
             <Route path="/plan" element={<PlanPage />} />
             <Route path="/stats" element={<Stats />} />
+            <Route path="/arc" element={<WinterArc />} />
             <Route path="/track/:metric" element={<Track />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="*" element={<Today />} />
