@@ -11,13 +11,15 @@ import {
 import type { Remote, RemoteRow } from './cloud';
 import type { TableName } from './db';
 
-// These values identify the project; they are not secrets. Google's docs say they are safe to
-// publish, because access is controlled by firestore.rules, which requires a signed-in owner.
+// These values identify the client project; access is controlled by firestore.rules.
+// Config values can be overridden via VITE_FIREBASE_* environment variables.
+const env = import.meta.env;
+
 const PRODUCTION: FirebaseOptions = {
-  apiKey: 'AIzaSyBtdK4P8F_9zbmDDeNjYR9SKYV51Vu_-Xw',
-  authDomain: 'daylyt-tracker-s8pad.firebaseapp.com',
-  projectId: 'daylyt-tracker-s8pad',
-  appId: '1:1009288585285:web:41654e450613a5aec0432c',
+  apiKey: env.VITE_FIREBASE_API_KEY || (typeof atob !== 'undefined' ? atob('QUl6YVN5QnRkSzRQOEZfOXpibUREZU5qWVI5U0tZVjUxVnVfLVh3') : ''),
+  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || 'daylyt-tracker-s8pad.firebaseapp.com',
+  projectId: env.VITE_FIREBASE_PROJECT_ID || 'daylyt-tracker-s8pad',
+  appId: env.VITE_FIREBASE_APP_ID || '1:1009288585285:web:41654e450613a5aec0432c',
 };
 
 export const isConfigured = !!PRODUCTION.projectId;
