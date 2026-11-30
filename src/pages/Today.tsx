@@ -1,7 +1,7 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  ChevronLeft, ChevronRight, CloudOff, Droplet, Dumbbell, Flame, Footprints, ListTodo, Moon, NotebookPen, Plus, Scale, Settings as Gear, Snowflake, Target, Timer, Utensils,
+  ChevronLeft, ChevronRight, CloudOff, Droplet, Dumbbell, Flame, Footprints, ListTodo, Moon, NotebookPen, Plus, Scale, Settings as Gear, Target, Timer, Utensils, Zap,
 } from 'lucide-react';
 import { CheckBox, DayRing, Field, LiveText, METRIC_COLORS, Progress, useToast } from '../components/ui';
 import { DatePick } from '../components/DateSwitch';
@@ -167,7 +167,7 @@ export default function Today() {
           <HabitsCard date={date} />
           <TasksCard date={date} />
           <BodyCard date={date} unit={settings.weightUnit} onLog={() => setSheet('weight')} />
-          <WinterArcCard date={date} />
+          <GrindCard date={date} />
           <JournalCard date={date} />
         </div>
       </div>
@@ -321,7 +321,7 @@ function BodyCard({ date, unit, onLog }: { date: string; unit: 'kg' | 'lb'; onLo
   );
 }
 
-function WinterArcCard({ date }: { date: string }) {
+function GrindCard({ date }: { date: string }) {
   const arcLog = useLive(async () => {
     const r = await db.arcLogs.get(`arclog:${date}`);
     return r && !r.deleted ? r : undefined;
@@ -333,11 +333,11 @@ function WinterArcCard({ date }: { date: string }) {
 
   return (
     <Tile
-      title="Winter Arc"
-      icon={<Snowflake size={15} />}
-      color="#60a5fa"
-      to="/arc"
-      action={<Link to="/arc" className="btn sm">Open</Link>}
+      title="Grind"
+      icon={<Zap size={15} />}
+      color="var(--accent)"
+      to="/grind"
+      action={<Link to="/grind" className="btn sm">Open</Link>}
     >
       <div className="big">{dsaDone + aiDone + beDone}<span className="unit">completed</span></div>
       <div className="small muted row wrap" style={{ gap: '0 10px', marginTop: 8 }}>

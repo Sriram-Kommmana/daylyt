@@ -1,6 +1,6 @@
 import { createContext, lazy, Suspense, useContext, useEffect, useMemo, useState } from 'react';
 import { HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
-import { CalendarDays, Dumbbell, LineChart, Settings as Gear, Snowflake, Sun, Utensils } from 'lucide-react';
+import { CalendarDays, Dumbbell, LineChart, Settings as Gear, Sun, Utensils, Zap } from 'lucide-react';
 import { ToastProvider } from './components/ui';
 import { useSettings } from './lib/db';
 import { today, fmtClock } from './lib/date';
@@ -57,7 +57,7 @@ const NAV = [
   { to: '/eat', label: 'Eat', icon: Utensils },
   { to: '/plan', label: 'Plan', icon: CalendarDays },
   { to: '/stats', label: 'Stats', icon: LineChart },
-  { to: '/arc', label: 'Arc', icon: Snowflake },
+  { to: '/grind', label: 'Grind', icon: Zap },
 ];
 
 function Nav() {
@@ -190,6 +190,7 @@ function Shell() {
             <Route path="/eat" element={<Eat />} />
             <Route path="/plan" element={<PlanPage />} />
             <Route path="/stats" element={<Stats />} />
+            <Route path="/grind" element={<WinterArc />} />
             <Route path="/arc" element={<WinterArc />} />
             <Route path="/track/:metric" element={<Track />} />
             <Route path="/settings" element={<Settings />} />

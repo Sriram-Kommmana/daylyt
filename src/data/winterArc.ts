@@ -1,4 +1,4 @@
-/** Winter Arc — DSA, AI Engineering, and Backend roadmap data. */
+/** Grind — DSA, AI Engineering, and Backend roadmap data. */
 
 export type Difficulty = 'Easy' | 'Medium' | 'Hard';
 export type ArcTrack = 'dsa' | 'ai' | 'backend';

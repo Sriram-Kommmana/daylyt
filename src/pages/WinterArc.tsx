@@ -1,6 +1,6 @@
 import { useState, useMemo, type CSSProperties } from 'react';
 import {
-  BrainCircuit, ChevronDown, ChevronRight, Code2, ExternalLink, Flame, Server, Snowflake, Trophy,
+  BrainCircuit, ChevronDown, ChevronRight, Code2, ExternalLink, Flame, Server, Trophy, Zap,
 } from 'lucide-react';
 import { db, save, remove, useLive } from '../lib/db';
 import { alive } from '../lib/db';
@@ -505,10 +505,10 @@ export default function WinterArc() {
       <div className="page-head">
         <div className="grow">
           <div className="small muted row" style={{ gap: 6 }}>
-            <Snowflake size={13} style={{ color: '#60a5fa' }} />
-            Winter Arc 2024–25
+            <Zap size={13} style={{ color: 'var(--accent)' }} />
+            Daily Consistency &amp; Progress
           </div>
-          <h1>Progress</h1>
+          <h1>Grind</h1>
         </div>
         <Trophy size={22} style={{ color: 'var(--focus)' }} />
       </div>
