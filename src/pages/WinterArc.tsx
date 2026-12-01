@@ -2,16 +2,14 @@ import { useState, useMemo, type CSSProperties } from 'react';
 import {
   BrainCircuit, ChevronDown, ChevronRight, Code2, ExternalLink, Flame, Server, Trophy, Zap,
 } from 'lucide-react';
-import { db, save, remove, useLive } from '../lib/db';
-import { alive } from '../lib/db';
+import { alive, db, save, remove, useLive } from '../lib/db';
 import { LiveText } from '../components/ui';
 import { useSelectedDate } from '../App';
 import { relativeDay } from '../lib/date';
 import type { ArcLog, ArcProgress, ArcTrack } from '../lib/types';
-import {
-  DSA_TOPICS, AI_ROADMAP, BACKEND_ROADMAP,
-  type RoadmapTopic,
-} from '../data/winterArc';
+import { DSA_PROBLEMS, dsaProblemForSavedId } from '../data/dsaCatalog';
+import { AI_ROADMAP, BACKEND_ROADMAP, type RoadmapTopic } from '../data/winterArc';
+import GrindDsa from './GrindDsa';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -19,7 +17,7 @@ const arcId = (track: ArcTrack, itemId: string) => `arc:${track}:${itemId}`;
 const arcLogId = (date: string) => `arclog:${date}`;
 
 function totalItems(track: ArcTrack) {
-  if (track === 'dsa') return DSA_TOPICS.reduce((s, t) => s + t.problems.length, 0);
+  if (track === 'dsa') return DSA_PROBLEMS.length;
   if (track === 'ai') return AI_ROADMAP.reduce((s, t) => s + t.items.length, 0);
   return BACKEND_ROADMAP.reduce((s, t) => s + t.items.length, 0);
 }
@@ -90,191 +88,6 @@ function TrackCard({ track, done, total, onClick, active }: {
       <div className="big" style={{ color }}>{done}<span className="unit">/ {total}</span></div>
       <div className="small muted" style={{ marginTop: 4 }}>{Math.round((done / (total || 1)) * 100)}% complete</div>
     </button>
-  );
-}
-
-// ─── DSA Tab ─────────────────────────────────────────────────────────────────
-
-type DsaFilter = 'all' | 'Easy' | 'Medium' | 'Hard' | 'done' | 'todo';
-
-function DSATab({ doneIds }: { doneIds: Set<string> }) {
-  const [open, setOpen] = useState<string | null>(null);
-  const [filter, setFilter] = useState<DsaFilter>('all');
-  const [search, setSearch] = useState('');
-
-  const totalDone = DSA_TOPICS.reduce(
-    (s, t) => s + t.problems.filter((p) => doneIds.has(arcId('dsa', p.id))).length, 0
-  );
-  const totalAll = DSA_TOPICS.reduce((s, t) => s + t.problems.length, 0);
-
-  const toggle = async (itemId: string) => {
-    const id = arcId('dsa', itemId);
-    const existing = await db.arcProgress.get(id);
-    if (existing && !existing.deleted) {
-      await remove('arcProgress', id);
-    } else {
-      await save<ArcProgress>('arcProgress', { id, track: 'dsa', itemId });
-    }
-  };
-
-  const FILTERS: { key: DsaFilter; label: string }[] = [
-    { key: 'all', label: 'All' },
-    { key: 'todo', label: 'To Do' },
-    { key: 'done', label: 'Done' },
-    { key: 'Easy', label: 'Easy' },
-    { key: 'Medium', label: 'Medium' },
-    { key: 'Hard', label: 'Hard' },
-  ];
-
-  return (
-    <div className="stack">
-      {/* Filter bar */}
-      <div className="chips">
-        {FILTERS.map(({ key, label }) => (
-          <button key={key} className={`chip${filter === key ? ' on' : ''}`} onClick={() => setFilter(key)}>
-            {label}
-          </button>
-        ))}
-      </div>
-
-      {/* Search */}
-      <div className="search">
-        <Code2 size={15} />
-        <input
-          className="input"
-          placeholder="Search problems…"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          aria-label="Search DSA problems"
-        />
-      </div>
-
-      {/* Stats row */}
-      <div className="row" style={{ gap: 16 }}>
-        {(['Easy', 'Medium', 'Hard'] as const).map((diff) => {
-          const color = diff === 'Easy' ? 'var(--good)' : diff === 'Medium' ? 'var(--focus)' : 'var(--bad)';
-          const all = DSA_TOPICS.flatMap((t) => t.problems).filter((p) => p.difficulty === diff);
-          const d = all.filter((p) => doneIds.has(arcId('dsa', p.id))).length;
-          return (
-            <span key={diff} className="small" style={{ color }}>
-              {diff}: {d}/{all.length}
-            </span>
-          );
-        })}
-      </div>
-
-      {/* Topic accordions */}
-      {DSA_TOPICS.map((topic) => {
-        const sq = search.toLowerCase();
-        const visible = topic.problems.filter((p) => {
-          if (sq && !p.title.toLowerCase().includes(sq)) return false;
-          const id = arcId('dsa', p.id);
-          if (filter === 'done') return doneIds.has(id);
-          if (filter === 'todo') return !doneIds.has(id);
-          if (filter === 'Easy' || filter === 'Medium' || filter === 'Hard') return p.difficulty === filter;
-          return true;
-        });
-        if (visible.length === 0) return null;
-
-        const topicDone = topic.problems.filter((p) => doneIds.has(arcId('dsa', p.id))).length;
-        const isOpen = open === topic.id;
-
-        return (
-          <div key={topic.id} className="card flush" style={{ overflow: 'hidden' }}>
-            <button
-              className="row between"
-              style={{ width: '100%', padding: '12px 15px', textAlign: 'left' }}
-              onClick={() => setOpen(isOpen ? null : topic.id)}
-              aria-expanded={isOpen}
-            >
-              <span className="row" style={{ gap: 8 }}>
-                {isOpen ? <ChevronDown size={16} className="faint" /> : <ChevronRight size={16} className="faint" />}
-                <strong>{topic.title}</strong>
-                <span className="small faint">{topic.problems.length} problems</span>
-              </span>
-              <span className="small" style={{ color: TRACK_COLOR.dsa, fontWeight: 600 }}>
-                {topicDone}/{topic.problems.length}
-              </span>
-            </button>
-
-            {isOpen && (
-              <ul style={{ borderTop: '1px solid var(--line)' }}>
-                {visible.map((p) => {
-                  const id = arcId('dsa', p.id);
-                  const done = doneIds.has(id);
-                  const diffColor = p.difficulty === 'Easy' ? 'var(--good)' : p.difficulty === 'Medium' ? 'var(--focus)' : 'var(--bad)';
-                  const href = p.url ?? (p.lc ? `https://leetcode.com/problems/${p.lc}/` : `https://leetcode.com/problemset/all/?search=${encodeURIComponent(p.title)}`);
-                  const hasPracticeLink = Boolean(p.url || p.lc);
-                  return (
-                    <li
-                      key={p.id}
-                      className="row between"
-                      style={{
-                        padding: '10px 15px',
-                        borderBottom: '1px solid var(--line)',
-                        opacity: done ? 0.6 : 1,
-                      }}
-                    >
-                      <button
-                        className="row"
-                        style={{ gap: 10, flex: 1, minWidth: 0, textAlign: 'left' }}
-                        onClick={() => void toggle(p.id)}
-                        aria-pressed={done}
-                        aria-label={`Mark ${p.title} ${done ? 'unsolved' : 'solved'}`}
-                      >
-                        <span
-                          className={`check${done ? ' on' : ''}`}
-                          style={{ '--c': TRACK_COLOR.dsa } as CSSProperties}
-                          aria-hidden
-                        />
-                        <span className={`grow clip small${done ? ' bold' : ''}`} style={{ textDecoration: done ? 'line-through' : undefined }}>
-                          {p.title}
-                        </span>
-                      </button>
-                      <span className="row" style={{ gap: 6, flex: 'none' }}>
-                        <span className="row" style={{ gap: 3 }}>
-                          {p.sources.includes('striver') && (
-                            <span className="tiny faint" title="Striver's A2Z" style={{ background: 'var(--surface-2)', padding: '1px 5px', borderRadius: 4, fontSize: 10, fontWeight: 550 }}>
-                              TUF
-                            </span>
-                          )}
-                          {p.sources.includes('babbar') && (
-                            <span className="tiny faint" title="Love Babbar 450" style={{ background: 'var(--surface-2)', padding: '1px 5px', borderRadius: 4, fontSize: 10, fontWeight: 550 }}>
-                              Babbar
-                            </span>
-                          )}
-                          {p.sources[0] === 'learnyard' && (
-                            <span className="tiny faint" style={{ background: 'var(--surface-2)', padding: '1px 5px', borderRadius: 4, fontSize: 10, fontWeight: 550 }}>
-                              LearnYard
-                            </span>
-                          )}
-                        </span>
-                        <span className="tiny" style={{ color: diffColor, fontWeight: 600 }}>{p.difficulty}</span>
-                        <a
-                          href={href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="icon-btn sm"
-                          aria-label={hasPracticeLink ? `Open ${p.title}` : `Search LeetCode for ${p.title}`}
-                          title={hasPracticeLink ? 'Open problem' : 'Search LeetCode'}
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <ExternalLink size={13} />
-                        </a>
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
-        );
-      })}
-
-      <div className="small muted center" style={{ padding: '8px 0' }}>
-        {totalDone} of {totalAll} problems solved
-      </div>
-    </div>
   );
 }
 
@@ -497,12 +310,21 @@ export default function WinterArc() {
 
   const progress = useLive(() => db.arcProgress.toArray().then(alive), []);
   const doneIds = useMemo(() => new Set((progress ?? []).map((p) => p.id)), [progress]);
+  const dsaDoneIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const row of progress ?? []) {
+      if (row.track !== 'dsa') continue;
+      const problem = dsaProblemForSavedId(row.itemId);
+      if (problem) ids.add(problem.id);
+    }
+    return ids;
+  }, [progress]);
 
   const doneCounts = useMemo(() => ({
-    dsa: (progress ?? []).filter((p) => p.track === 'dsa').length,
+    dsa: dsaDoneIds.size,
     ai: (progress ?? []).filter((p) => p.track === 'ai').length,
     backend: (progress ?? []).filter((p) => p.track === 'backend').length,
-  }), [progress]);
+  }), [dsaDoneIds, progress]);
 
   const totals = {
     dsa: totalItems('dsa'),
@@ -556,7 +378,7 @@ export default function WinterArc() {
 
       {/* Tab content */}
       {tab === 'log' && <DailyLogTab date={date} />}
-      {tab === 'dsa' && <DSATab doneIds={doneIds} />}
+      {tab === 'dsa' && <GrindDsa doneIds={dsaDoneIds} color={TRACK_COLOR.dsa} />}
       {tab === 'ai' && <RoadmapTab track="ai" topics={AI_ROADMAP} doneIds={doneIds} />}
       {tab === 'backend' && <RoadmapTab track="backend" topics={BACKEND_ROADMAP} doneIds={doneIds} />}
 

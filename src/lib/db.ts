@@ -116,6 +116,28 @@ export async function remove(name: TableName, id: string) {
   changed();
 }
 
+export async function toggleDsaProgress(itemId: string, duplicateIds: readonly string[]) {
+  const ids = [itemId, ...duplicateIds];
+  await db.transaction('rw', db.arcProgress, db.outbox, async () => {
+    const keys = ids.map((id) => `arc:dsa:${id}`);
+    const existing = await db.arcProgress.bulkGet(keys);
+    const solved = existing.some((row) => row && !row.deleted);
+    // Queue a tombstone for every old ID, including copies that only exist on another device.
+    const updatedAt = Math.max(Date.now(), ...existing.map((row) => (row?.updatedAt ?? 0) + 1));
+    const rows = (solved ? ids : [itemId]).map<ArcProgress>((id, index) => ({
+      ...existing[index],
+      id: keys[index],
+      track: 'dsa',
+      itemId: id,
+      updatedAt,
+      deleted: solved ? 1 : undefined,
+    }));
+    await db.arcProgress.bulkPut(rows);
+    await db.outbox.bulkPut(rows.map(({ id }) => ({ key: outboxKey('arcProgress', id), table: 'arcProgress', id })));
+  });
+  changed();
+}
+
 export const getMeta = async <T,>(key: string) => (await db.meta.get(key))?.value as T | undefined;
 export const setMeta = (key: string, value: unknown) => db.meta.put({ key, value });
 

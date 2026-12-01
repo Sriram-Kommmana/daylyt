@@ -354,6 +354,24 @@ button.item:hover, a.item:hover { background: color-mix(in srgb, var(--surface-2
 .bar { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
 .bar > i { display: block; height: 100%; border-radius: 99px; background: var(--c, var(--accent)); transition: width 0.3s; }
 .bar.over > i { background: var(--bad); }
+
+.dsa-stage-title { padding: 1px 2px 3px; }
+.dsa-topic-button { width: 100%; padding: 12px 14px; text-align: left; }
+.dsa-topic-button:focus-visible { outline-offset: -2px; }
+.dsa-topic-count { color: color-mix(in srgb, var(--c) 55%, var(--ink)); }
+.dsa-pattern-description { padding: 0 14px 12px 40px; }
+.dsa-problems { border-top: 1px solid var(--line); }
+.dsa-problem { padding: 6px 12px 6px 14px; min-height: 44px; }
+.dsa-problem + .dsa-problem { border-top: 1px solid var(--line); }
+.dsa-solve { min-height: 34px; flex: 1; text-align: left; }
+.dsa-solve .check { flex: none; }
+.dsa-problem-title { overflow-wrap: anywhere; }
+.dsa-solved { text-decoration: line-through; color: var(--ink-2); }
+.dsa-problem-meta { flex: none; gap: 6px; }
+.dsa-source { max-width: 12em; text-align: right; }
+@media (max-width: 540px) {
+  .dsa-source { display: none; }
+}
 .macro-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .macro-grid .tiny { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
