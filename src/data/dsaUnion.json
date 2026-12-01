@@ -537,7 +537,7 @@
         "id": "highest-occurring-element-in-an-array",
         "title": "Highest Occurring Element in an Array",
         "difficulty": "Easy",
-        "lc": "frequency-of-the-most-frequent-element",
+        "lc": "",
         "sources": [
           "striver",
           "learnyard"
@@ -1714,7 +1714,7 @@
         "id": "minimum-number-of-bracket-reversals-to-make-an-expression-balanced",
         "title": "Minimum number of bracket reversals to make an expression balanced",
         "difficulty": "Hard",
-        "lc": "minimum-add-to-make-parentheses-valid",
+        "lc": "",
         "sources": [
           "striver",
           "learnyard"
@@ -2267,7 +2267,7 @@
         "id": "merge-2-bst-s",
         "title": "Merge 2 BST's",
         "difficulty": "Hard",
-        "lc": "binary-search-tree-iterator",
+        "lc": "",
         "sources": [
           "striver",
           "learnyard"
@@ -6367,7 +6367,7 @@
         "id": "kosaraju-s-algorithm",
         "title": "Kosaraju's algorithm",
         "difficulty": "Hard",
-        "lc": "maximum-number-of-non-overlapping-substrings",
+        "lc": "",
         "sources": [
           "striver",
           "learnyard"
@@ -6828,7 +6828,7 @@
         "id": "minimum-falling-path-sum",
         "title": "Minimum Falling Path Sum",
         "difficulty": "Medium",
-        "lc": "minimum-path-sum",
+        "lc": "minimum-falling-path-sum",
         "sources": [
           "striver",
           "learnyard"
@@ -6928,7 +6928,7 @@
         "id": "coin-change-2-dp-22",
         "title": "Coin Change 2 (DP - 22)",
         "difficulty": "Hard",
-        "lc": "coin-change-2",
+        "lc": "coin-change-ii",
         "sources": [
           "striver",
           "learnyard"

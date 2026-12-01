@@ -1,4 +1,5 @@
 import dsaUnionData from './dsaUnion.json';
+import learnYardData from './dsaLearnYard.json';
 
 /** Grind — DSA, AI Engineering, and Backend roadmap data. */
 
@@ -13,6 +14,8 @@ export interface DSAProblem {
   difficulty: Difficulty;
   /** slug for https://leetcode.com/problems/<slug>/ — empty if not on LC */
   lc: string;
+  /** Direct practice link for problems on other platforms. */
+  url?: string;
   /** which sheets contain this problem */
   sources: ('striver' | 'babbar' | 'learnyard')[];
 }
@@ -23,7 +26,14 @@ export interface DSATopic {
   problems: DSAProblem[];
 }
 
-export const DSA_TOPICS: DSATopic[] = dsaUnionData as DSATopic[];
+const dsaTopics = new Map((dsaUnionData as DSATopic[]).map((topic) => [topic.id, topic]));
+
+for (const topic of learnYardData as DSATopic[]) {
+  const existing = dsaTopics.get(topic.id);
+  dsaTopics.set(topic.id, existing ? { ...existing, problems: [...existing.problems, ...topic.problems] } : topic);
+}
+
+export const DSA_TOPICS = [...dsaTopics.values()];
 
 // ─── Roadmap Topics ──────────────────────────────────────────────────────────
 

@@ -203,6 +203,8 @@ function DSATab({ doneIds }: { doneIds: Set<string> }) {
                   const id = arcId('dsa', p.id);
                   const done = doneIds.has(id);
                   const diffColor = p.difficulty === 'Easy' ? 'var(--good)' : p.difficulty === 'Medium' ? 'var(--focus)' : 'var(--bad)';
+                  const href = p.url ?? (p.lc ? `https://leetcode.com/problems/${p.lc}/` : `https://leetcode.com/problemset/all/?search=${encodeURIComponent(p.title)}`);
+                  const hasPracticeLink = Boolean(p.url || p.lc);
                   return (
                     <li
                       key={p.id}
@@ -241,15 +243,20 @@ function DSATab({ doneIds }: { doneIds: Set<string> }) {
                               Babbar
                             </span>
                           )}
+                          {p.sources[0] === 'learnyard' && (
+                            <span className="tiny faint" style={{ background: 'var(--surface-2)', padding: '1px 5px', borderRadius: 4, fontSize: 10, fontWeight: 550 }}>
+                              LearnYard
+                            </span>
+                          )}
                         </span>
                         <span className="tiny" style={{ color: diffColor, fontWeight: 600 }}>{p.difficulty}</span>
                         <a
-                          href={p.lc ? `https://leetcode.com/problems/${p.lc}/` : `https://leetcode.com/problemset/all/?search=${encodeURIComponent(p.title)}`}
+                          href={href}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="icon-btn sm"
-                          aria-label={`Open ${p.title} on LeetCode`}
-                          title="Open on LeetCode"
+                          aria-label={hasPracticeLink ? `Open ${p.title}` : `Search LeetCode for ${p.title}`}
+                          title={hasPracticeLink ? 'Open problem' : 'Search LeetCode'}
                           onClick={(e) => e.stopPropagation()}
                         >
                           <ExternalLink size={13} />
@@ -265,7 +272,7 @@ function DSATab({ doneIds }: { doneIds: Set<string> }) {
       })}
 
       <div className="small muted center" style={{ padding: '8px 0' }}>
-        {totalDone} of {totalAll} problems solved · Complete Union of Striver A2Z (474), Love Babbar 450 (448) &amp; LearnYard
+        {totalDone} of {totalAll} problems solved
       </div>
     </div>
   );
@@ -555,7 +562,11 @@ export default function WinterArc() {
 
       {/* Attribution */}
       <div className="small faint center" style={{ marginTop: 24, padding: '0 16px' }}>
-        DSA: union of Striver&apos;s A2Z · Love Babbar 450 · LearnYard ·{' '}
+        DSA: Striver&apos;s A2Z · Love Babbar 450 ·{' '}
+        <a href="https://learnyard.com/practice/dsa" target="_blank" rel="noopener noreferrer" className="small" style={{ color: TRACK_COLOR.dsa }}>
+          LearnYard <ExternalLink size={10} style={{ display: 'inline', verticalAlign: 'middle' }} />
+        </a>
+        {' '}·{' '}
         <a href="https://roadmap.sh/backend" target="_blank" rel="noopener noreferrer" className="small" style={{ color: TRACK_COLOR.backend }}>
           roadmap.sh/backend <ExternalLink size={10} style={{ display: 'inline', verticalAlign: 'middle' }} />
         </a>
